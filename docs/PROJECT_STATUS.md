@@ -200,10 +200,6 @@ de ejecutar los experimentos.
   por participante ni checkpoints. Los CAM incluidos derivan de MRI de
   Validation y deben permanecer en almacenamiento autorizado; el ZIP se
   excluye de Git.
-- Se documentó la ejecución de la demo en Windows: se recomienda WSL2; las
-  instrucciones incluyen entorno Python, checkpoint/artefactos locales,
-  requisitos de datos y symlinks, carga manual y Ollama. Windows nativo no se
-  ha validado en este proyecto.
 - El 2026-12-10 se volvió a conectar la unidad externa y se regeneraron/verificaron
   los enlaces locales de los 34 sujetos Test en `demo/subjects/subject_001`
   a `subject_034`, incluidos `T1.mgz`, `brainmask.mgz` y `aseg.mgz`. La app
