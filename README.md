@@ -65,6 +65,34 @@ AlzheimerScanAI/
   aún falta evaluar calidad semántica y preguntas adversas. El modo
   determinista sigue siendo el predeterminado.
 
+## Ejecutar la demo en Windows
+
+La app Streamlit es Python y puede ejecutarse en Windows, pero no se ha probado
+en Windows nativo. **Se recomienda WSL2 con Ubuntu**, que se parece más al
+entorno Linux del proyecto y evita problemas con rutas y enlaces simbólicos.
+Consulta [`demo/README.md`](demo/README.md) para instalación, artefactos que hay
+que copiar y opciones de Ollama.
+
+En Windows nativo, crea el entorno desde PowerShell con una versión de Python
+compatible con PyTorch y las dependencias del proyecto:
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run src/chatbot_app.py
+```
+
+La inferencia usa CPU automáticamente si PyTorch no detecta una GPU CUDA; para
+usar GPU instala la rueda PyTorch adecuada para Windows y su controlador. La
+selección de sujetos Test además requiere los manifiestos y datos locales. El
+generador usa enlaces simbólicos, que en Windows pueden requerir activar
+Developer Mode o ejecutar con permisos adecuados; para evitarlo, usa WSL2.
+También se puede subir una MRI T1 y su máscara alineada, pero sigue haciendo
+falta el checkpoint local. El checkpoint, los datos y el JSON/colección
+completa de artefactos que necesita la app no se incluyen en Git ni en el ZIP
+de presentación.
+
 ## Datos
 
 `data/raw/images` apunta directamente a

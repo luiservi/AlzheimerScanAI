@@ -4,6 +4,15 @@ Registra aquí cada cambio relevante, idealmente con fecha, objetivo, archivos
 afectados y validación realizada. Para cambios grandes, crea un archivo propio
 con una descripción detallada.
 
+## 2026-12-16 — Instrucciones de demo para Windows y WSL2
+
+- Se añadieron pasos para ejecutar Streamlit en Windows nativo y en WSL2,
+  recomendando WSL2 y explicando CPU/GPU, datos/manifiestos, enlaces simbólicos,
+  checkpoint y artefactos locales, carga de MRI y Ollama.
+- Se indicó que Windows nativo no se ha validado y que ni los pesos ni los
+  datos locales se distribuyen en Git. Cambio documental; no se ejecutó la app
+  en Windows.
+
 ## 2026-12-16 — Paquete ZIP de materiales de presentación
 
 - Se generó localmente `presentacion/AlzheimerScanAI_materiales.zip` con
