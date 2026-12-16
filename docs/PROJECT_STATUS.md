@@ -193,6 +193,13 @@ de ejecutar los experimentos.
   experimento ni se añadieron métricas. La exportación generó nueve páginas y
   se revisaron visualmente. El texto visible de diapositivas y gráficos está
   en inglés; las notas de exposición están en español.
+- El 2026-12-16 se creó localmente
+  `presentacion/AlzheimerScanAI_materiales.zip` con el deck editable y PDF,
+  guion, script, imágenes utilizadas, informes fuente, preguntas de demo y
+  CSV agregados de cohorte/métricas. No contiene MRI originales, identificadores
+  por participante ni checkpoints. Los CAM incluidos derivan de MRI de
+  Validation y deben permanecer en almacenamiento autorizado; el ZIP se
+  excluye de Git.
 - El 2026-12-10 se volvió a conectar la unidad externa y se regeneraron/verificaron
   los enlaces locales de los 34 sujetos Test en `demo/subjects/subject_001`
   a `subject_034`, incluidos `T1.mgz`, `brainmask.mgz` y `aseg.mgz`. La app

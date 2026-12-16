@@ -4,6 +4,17 @@ Registra aquí cada cambio relevante, idealmente con fecha, objetivo, archivos
 afectados y validación realizada. Para cambios grandes, crea un archivo propio
 con una descripción detallada.
 
+## 2026-12-16 — Paquete ZIP de materiales de presentación
+
+- Se generó localmente `presentacion/AlzheimerScanAI_materiales.zip` con
+  presentación PPTX/PDF, guion en español, fuente de generación, figuras
+  utilizadas, informes fuente, preguntas de demo y CSV agregados de cohorte y
+  resultados ya publicados.
+- No incluye MRI originales, etiquetas por sujeto ni checkpoint; sí contiene
+  figuras Grad-CAM derivadas de Validation, por lo que el ZIP se excluye de Git
+  y debe permanecer en almacenamiento autorizado. No se calcularon métricas
+  nuevas.
+
 ## 2026-12-10 — Reinicio de Streamlit por objetos ROI obsoletos
 
 - El error `ROIAttribution.cam_mass_fraction` venía de un proceso Streamlit

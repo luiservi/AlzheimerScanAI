@@ -1,0 +1,8 @@
+etapa,sujetos,CDR_0,CDR_mayor_0,nota
+OASIS-1 basal,416,,,Cohorte de referencia
+CDR disponible,235,,,181 sujetos con CDR ausente se mantienen como desconocidos
+Imagen T1 procesada disponible,226,,,9 sujetos con CDR no tenian T1 procesado local
+Train,158,93,65,Particion agrupada por sujeto
+Validation,34,20,14,Particion agrupada por sujeto
+Test,34,20,14,Reservado; evaluado una sola vez
+Total elegible,226,133,93,CDR 0 frente a CDR mayor que 0

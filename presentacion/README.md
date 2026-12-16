@@ -5,6 +5,9 @@
 - `AlzheimerScanAI_10min.pptx`: deck de nueve diapositivas en inglés, duración
   prevista 9:40.
 - `AlzheimerScanAI_10min.pdf`: copia exportada para uso local.
+- `AlzheimerScanAI_materiales.zip`: paquete local con la presentacion, el
+  guion, los datos agregados y las figuras fuente para compartir internamente
+  o reconstruir el deck.
 - `Guion_10min.md`: notas en español por diapositiva, tiempos y preparación de
   la demo.
 - `build_10min_deck.py`: genera el gráfico de métricas y el PPTX usando los

@@ -19,6 +19,7 @@ venv/
 /presentacion/AlzheimerScanAI_10min.pptx
 /presentacion/AlzheimerScanAI_10min.pdf
 /presentacion/figuras/result_metrics_10min.png
+/presentacion/AlzheimerScanAI_materiales.zip
 
 # Keep local configuration secrets out of Git
 .env
