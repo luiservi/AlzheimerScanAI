@@ -4,6 +4,19 @@ Registra aquí cada cambio relevante, idealmente con fecha, objetivo, archivos
 afectados y validación realizada. Para cambios grandes, crea un archivo propio
 con una descripción detallada.
 
+## 2026-12-16 — Brief de presentación para generación externa
+
+- Se añadió `presentacion/Brief_para_Claude.md`, con resumen verificado del
+  proyecto, hechos agregados, evaluación final, guion cronometrado de nueve
+  diapositivas y prompt de diseño. Se distingue el ViT experimental y las
+  limitaciones del RAG de los componentes congelados de la demo.
+- El brief no incluye MRI ni IDs y ordena no enviar el ZIP/figuras Grad-CAM a
+  servicios externos; propone añadir visuales médicos localmente si su uso
+  está autorizado. No se generaron métricas nuevas.
+- Se creó `presentacion/Paquete_Claude_AlzheimerScanAI.zip` con 11 archivos en
+  la raíz, bajo el límite de 20; incluye solo texto, CSV y gráficos agregados,
+  sin subcarpetas ni material MRI derivado.
+
 ## 2026-12-16 — Paquete ZIP de materiales de presentación
 
 - Se generó localmente `presentacion/AlzheimerScanAI_materiales.zip` con

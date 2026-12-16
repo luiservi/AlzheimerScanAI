@@ -8,6 +8,10 @@
 - `AlzheimerScanAI_materiales.zip`: paquete local con la presentacion, el
   guion, los datos agregados y las figuras fuente para compartir internamente
   o reconstruir el deck.
+- `Brief_para_Claude.md`: resumen del proyecto, cifras verificadas, propuesta
+  de diapositivas y guion listo para encargar una nueva presentacion.
+- `Paquete_Claude_AlzheimerScanAI.zip`: paquete plano (menos de 20 archivos)
+  con el brief, tablas agregadas y figuras no medicas para crear el deck.
 - `Guion_10min.md`: notas en español por diapositiva, tiempos y preparación de
   la demo.
 - `build_10min_deck.py`: genera el gráfico de métricas y el PPTX usando los

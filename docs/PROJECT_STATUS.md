@@ -200,6 +200,15 @@ de ejecutar los experimentos.
   por participante ni checkpoints. Los CAM incluidos derivan de MRI de
   Validation y deben permanecer en almacenamiento autorizado; el ZIP se
   excluye de Git.
+- Se creó `presentacion/Brief_para_Claude.md`, un brief detallado y guion
+  propuesto de 9 diapositivas (9:40), con metodología, métricas agregadas,
+  interfaz, Grad-CAM, segmentación, ViT3D, RAG y límites. No incluye imágenes
+  MRI ni identificadores; advierte no adjuntar a servicios externos el ZIP de
+  presentación porque contiene CAM derivados de MRI.
+- Se empaquetó el brief para Claude en
+  `presentacion/Paquete_Claude_AlzheimerScanAI.zip`: 11 archivos planos,
+  únicamente datos y visuales agregados; no contiene PPTX/PDF previos, MRI,
+  Grad-CAM, IDs ni resultados individuales.
 - El 2026-12-10 se volvió a conectar la unidad externa y se regeneraron/verificaron
   los enlaces locales de los 34 sujetos Test en `demo/subjects/subject_001`
   a `subject_034`, incluidos `T1.mgz`, `brainmask.mgz` y `aseg.mgz`. La app
