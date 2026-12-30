@@ -258,6 +258,24 @@ de ejecutar los experimentos.
   en memoria la clase anterior. Ese proceso paró tras el error a las 13:34; el
   servidor nuevo arrancó a las 13:35. Se comprobó el endpoint (`ok`) y pasaron
   los siete tests de inferencia ROI.
+- El 2026-12-16 se lanzó la demo Streamlit local en
+  `http://127.0.0.1:8501` desde `.venv/bin/streamlit run src/chatbot_app.py`.
+  El endpoint de salud respondió `ok`; el modo inicial presenta ejemplos
+  Guardados de Validation. La inferencia en vivo requiere que el checkpoint
+  congelado esté disponible localmente y que la unidad externa con los sujetos
+  esté montada.
+- El 2026-12-16 se fijó el chat de Streamlit en el modo determinista y se
+  retiró de la UI el selector de respuesta y el campo de modelo Ollama.
+- Se retiraron de la interfaz Streamlit en vivo los bloques "Compare additional
+  3D explanations", "Additional explanation method", "Attribution layer" y
+  "Raw-score variability (MC Dropout)". Los métodos internos se conservan en
+  el módulo de inferencia pero dejan de exponerse en el flujo principal.
+- El campo de chat se reemplazó por `st.chat_input`, para enviar preguntas con
+  Enter y limpiar automáticamente el texto tras enviarlo. También se eliminó
+  el botón "Ask about this result" y el área de texto anterior.
+- El modo determinista ahora puede listar las regiones de mayor masa Grad-CAM
+  cuando el resultado incluye el resumen ROI agregado. Si no están disponibles,
+  mantiene la respuesta limitada y no infiere regiones.
 
 ## Decisiones vigentes
 

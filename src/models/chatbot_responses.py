@@ -90,6 +90,22 @@ def explain_question(question: str, result: ModelResult) -> str:
             "zona",
         )
     ):
+        if result.roi_attributions:
+            ranked = sorted(
+                result.roi_attributions,
+                key=lambda item: item.cam_mass_fraction,
+                reverse=True,
+            )
+            region_entries = ", ".join(
+                f"{item.structure} ({item.cam_mass_fraction * 100:.1f}% of Grad-CAM mass)"
+                for item in ranked[:5]
+            )
+            return (
+                f"The highest-ranked entries in the regional Grad-CAM summary are "
+                f"{region_entries}. These are descriptive saliency aggregates, not "
+                "proof that a region is affected or that Grad-CAM established "
+                "a lesion or causal mechanism."
+            )
         return (
             f"The {result.gradcam_layer} Grad-CAM is an exploratory saliency "
             "visualization for this prediction. It does not identify a lesion, "

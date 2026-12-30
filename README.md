@@ -59,11 +59,10 @@ AlzheimerScanAI/
   segmentación FreeSurfer y resumir saliencia por estructura. Admite preguntas
   o texto en la interfaz. Test es solo demostrativo; no usar sus resultados
   para ajustar el modelo o informar métricas nuevas.
-- Incluye un modo Ollama local opcional. En el equipo actual, Ollama 0.40.19
-  y `qwen2.5:3b` están instalados en el usuario; el servicio se inicia con
-  `ollama serve`. Se verificó una respuesta real a través de la interfaz, pero
-  aún falta evaluar calidad semántica y preguntas adversas. El modo
-  determinista sigue siendo el predeterminado.
+- El chat de la demo usa exclusivamente respuestas deterministas y no ofrece
+  un selector de modelo. Ollama y el RAG local permanecen implementados como
+  componentes experimentales, pero no están expuestos desde la interfaz
+  Streamlit actual.
 
 ## Datos
 

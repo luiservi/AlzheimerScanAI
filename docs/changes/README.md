@@ -4,6 +4,32 @@ Registra aquí cada cambio relevante, idealmente con fecha, objetivo, archivos
 afectados y validación realizada. Para cambios grandes, crea un archivo propio
 con una descripción detallada.
 
+## 2026-12-16 — Chat determinista fijo en Streamlit
+
+- Se eliminó de la interfaz el selector `Response mode` y el campo de modelo
+  Ollama; el chat de la demo ahora responde siempre con el motor determinista
+  basado en el resultado validado y el resumen local.
+- No se modifica el módulo LLM ni las pruebas del RAG; ambos permanecen como
+  componentes experimentales no expuestos desde la UI actual.
+
+## 2026-12-16 — Lanzamiento local de Streamlit
+
+- Se inició `src/chatbot_app.py` en `http://127.0.0.1:8501` con el entorno
+  `.venv` y se verificó el endpoint de salud (`ok`). No se ejecutaron
+  inferencias ni se calcularon métricas nuevas.
+- El modo inicial usa ejemplos guardados de Validation; el flujo en vivo
+  sigue sujeto a la disponibilidad local del checkpoint y de la unidad externa
+  que contiene las imágenes de demostración.
+- Se retiraron de la UI en vivo los controles de explicaciones adicionales y
+  la variabilidad MC Dropout. La demo conserva Grad-CAM principal, contexto de
+  Validation y explicación por chat.
+- El campo de chat ahora acepta Enter mediante `st.chat_input` y se limpia
+  automáticamente después de enviar la pregunta; se eliminó el botón anterior
+  de envío y el área de texto persistente.
+- La respuesta determinista a preguntas sobre regiones Grad-CAM ahora usa el
+  resumen ROI del resultado para listar las regiones mejor clasificadas por
+  masa de saliencia, con advertencias explícitas de que no demuestran lesión.
+
 ## 2026-12-16 — Brief de presentación para generación externa
 
 - Se añadió `presentacion/Brief_para_Claude.md`, con resumen verificado del

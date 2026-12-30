@@ -23,16 +23,11 @@ from src.models.chatbot_responses import (
     ModelResult,
     ROIAttribution,
     explain_question,
-    requires_deterministic_safety_response,
 )
 from src.models.live_inference import (
     DEFAULT_CHECKPOINT,
     DemoClassifier,
-    compute_guided_gradcam_for_result,
-    compute_layercam_for_result,
-    compute_occlusion_for_result,
     create_gradcam_figure,
-    estimate_mc_dropout_for_result,
     infer_with_gradcam,
     load_aligned_segmentation,
     load_demo_classifier,
@@ -177,28 +172,11 @@ def create_validation_score_figure(
     return figure
 
 
-def create_mc_dropout_figure(scores: np.ndarray, threshold: float):
-    figure, axis = plt.subplots(figsize=(7, 3.5))
-    axis.hist(scores, bins=min(12, max(5, len(scores) // 4)), color="#337FA3", alpha=0.75)
-    axis.axvline(threshold, color="#E8874A", linestyle="--", linewidth=1.5, label="Frozen threshold")
-    axis.axvline(float(scores.mean()), color="#14243A", linewidth=1.5, label="Sample mean")
-    axis.set_xlim(0, 1)
-    axis.set_xlabel("Raw sigmoid score across dropout samples")
-    axis.set_ylabel("Count")
-    axis.set_title(f"MC Dropout score variability (n={len(scores)})")
-    axis.spines[["top", "right"]].set_visible(False)
-    axis.legend(frameon=False)
-    figure.tight_layout()
-    return figure
-
-
 def render_chat(result: ModelResult, history_key: str, reset_token: str) -> None:
     token_key = f"{history_key}_token"
     if st.session_state.get(token_key) != reset_token:
         st.session_state[token_key] = reset_token
         st.session_state[history_key] = []
-        st.session_state[f"{history_key}_question"] = ""
-        st.session_state[f"{history_key}_fallback_notice"] = None
 
     st.subheader("Ask about this model output")
     st.write(
@@ -207,214 +185,22 @@ def render_chat(result: ModelResult, history_key: str, reset_token: str) -> None
         "regional saliency summary, curated project notes, and your text—not "
         "the MRI, segmentation volume, participant ID, or reference label."
     )
-    response_mode = st.radio(
-        "Response mode",
-        ("Deterministic (default)", "Local LLM (Ollama)"),
-        key=f"{history_key}_mode",
-        help=(
-            "The local LLM may receive an aggregated regional Grad-CAM summary, "
-            "but never receives the MRI, segmentation volume, or participant ID."
-        ),
-    )
-    llm_model_name = "qwen2.5:3b"
-    if response_mode == "Local LLM (Ollama)":
-        llm_model_name = st.text_input(
-            "Installed Ollama model",
-            value="qwen2.5:3b",
-            key=f"{history_key}_model",
-            help="The model must already be installed in your local Ollama instance.",
-        )
-        st.caption(
-            "Ollama must be running on this computer at 127.0.0.1:11434. "
-            "Clinical/diagnostic questions always use a fixed safety response. "
-            "Qwen selects exact quotes from curated sources; abstentions show "
-            "those excerpts only, and invalid output uses the deterministic "
-            "fallback. Source quotations are currently in English."
-        )
 
-    fallback_notice_key = f"{history_key}_fallback_notice"
-    if st.session_state.get(fallback_notice_key):
-        st.warning(st.session_state[fallback_notice_key])
     for role, message in st.session_state[history_key]:
         with st.chat_message(role):
             st.write(message)
 
-    question = st.text_area(
-        "Question or text to discuss",
+    question = st.chat_input(
+        "Ask a question or paste text to discuss",
         key=f"{history_key}_question",
         max_chars=2000,
-        placeholder="For example: Why did the model assign this class?",
-        help=(
-            "Ask a question or paste a short note and say what you want explained. "
-            "Local LLM mode returns verified quotations from relevant sources."
-        ),
     )
-    if st.button("Ask about this result", key=f"{history_key}_submit"):
-        if not question.strip():
-            st.warning("Enter a question or text first.")
-            return
-        if response_mode == "Deterministic (default)":
-            answer = explain_question(question, result)
-        elif requires_deterministic_safety_response(question):
-            answer = explain_question(question, result)
-        else:
-            try:
-                from src.models.chatbot_llm import answer_with_local_llm
-
-                grounded_answer = answer_with_local_llm(
-                    question,
-                    result,
-                    model_name=llm_model_name,
-                )
-                answer = grounded_answer.answer
-                st.session_state[fallback_notice_key] = (
-                    "Qwen abstained on a direct answer; showing the retrieved "
-                    "source excerpts instead."
-                    if grounded_answer.abstained
-                    else None
-                )
-            except (RuntimeError, ValueError) as exc:
-                answer = explain_question(question, result)
-                st.session_state[fallback_notice_key] = (
-                    f"Local LLM could not provide validated evidence ({exc}). "
-                    "Showing the deterministic fallback."
-                )
+    if question:
+        answer = explain_question(question, result)
         st.session_state[history_key].extend(
             [("user", question), ("assistant", answer)]
         )
         st.rerun()
-
-
-def render_additional_attributions(
-    prediction,
-    source_key: str,
-    outline_structures: tuple[str, ...],
-    slice_target: str | None,
-) -> None:
-    st.subheader("Compare additional 3D explanations")
-    methods = (
-        "LayerCAM",
-        "Guided Grad-CAM",
-        "Occlusion sensitivity (slow)",
-    )
-    method = st.selectbox(
-        "Additional explanation method",
-        methods,
-        key="live_additional_method",
-    )
-    target_layer = st.selectbox(
-        "Attribution layer",
-        ("layer2", "layer3"),
-        key="live_additional_layer",
-        help="layer2 has a 16³ feature map; layer3 has an 8³ feature map.",
-    )
-    stored_key = "live_additional_attribution"
-    if st.button("Compute selected explanation", key="live_compute_explanation"):
-        classifier = load_live_classifier()
-        try:
-            if method == "LayerCAM":
-                with st.spinner("Computing 3D LayerCAM..."):
-                    attribution, feature_shape = compute_layercam_for_result(
-                        classifier, prediction, target_layer
-                    )
-                signed = False
-                method_label = f"LayerCAM ({target_layer}, {feature_shape[0]}³)"
-                details = ""
-            elif method == "Guided Grad-CAM":
-                with st.spinner("Computing 3D Guided Grad-CAM..."):
-                    attribution, feature_shape = compute_guided_gradcam_for_result(
-                        classifier, prediction, target_layer
-                    )
-                signed = False
-                method_label = f"Guided Grad-CAM ({target_layer}, {feature_shape[0]}³)"
-                details = ""
-            else:
-                progress = st.progress(0, text="Occluding 8³ blocks on the 64³ model input...")
-                try:
-                    attribution, baseline_score, window_count = compute_occlusion_for_result(
-                        classifier,
-                        prediction,
-                        patch_size=8,
-                        stride=8,
-                        batch_size=2,
-                        progress_callback=lambda done, total: progress.progress(
-                            done / total,
-                            text=f"Evaluating 3D occlusion windows: {done}/{total}",
-                        ),
-                    )
-                finally:
-                    progress.empty()
-                signed = True
-                method_label = "3D occlusion sensitivity (8³ blocks)"
-                details = (
-                    f"Evaluated {window_count} windows; unoccluded raw sigmoid "
-                    f"score {baseline_score:.4f}. Positive values indicate a "
-                    "score decrease when a block is replaced by zero."
-                )
-            st.session_state[stored_key] = (
-                source_key,
-                attribution,
-                method_label,
-                signed,
-                details,
-            )
-        except (RuntimeError, ValueError) as exc:
-            st.error(f"Could not compute {method}: {exc}")
-
-    stored = st.session_state.get(stored_key)
-    if stored is not None and stored[0] == source_key:
-        _, attribution, method_label, signed, details = stored
-        figure = create_gradcam_figure(
-            prediction,
-            outline_structures,
-            slice_target=slice_target,
-            attribution_map=attribution,
-            method_name=method_label,
-            signed_map=signed,
-        )
-        st.pyplot(figure, width="stretch")
-        plt.close(figure)
-        if details:
-            st.caption(details)
-        if method_label.startswith("Guided Grad-CAM"):
-            st.caption(
-                "Guided backpropagation can make fine edges look sharper, but "
-                "sharpness alone does not establish attribution fidelity."
-            )
-
-
-def render_mc_dropout(prediction, source_key: str) -> None:
-    st.subheader("Raw-score variability (MC Dropout)")
-    if st.button("Sample dropout variability (50 runs)", key="live_mc_dropout"):
-        try:
-            with st.spinner("Sampling the model's dropout layer 50 times..."):
-                samples = estimate_mc_dropout_for_result(
-                    load_live_classifier(),
-                    prediction,
-                    samples=50,
-                )
-            st.session_state["live_mc_dropout_result"] = (source_key, samples)
-        except (RuntimeError, ValueError) as exc:
-            st.error(f"Could not estimate MC Dropout variability: {exc}")
-    stored = st.session_state.get("live_mc_dropout_result")
-    if stored is None or stored[0] != source_key:
-        return
-    _, samples = stored
-    lower, upper = np.quantile(samples, (0.05, 0.95))
-    threshold = prediction.model_result.threshold
-    crossed = int(np.count_nonzero(samples >= threshold))
-    columns = st.columns(3)
-    columns[0].metric("Sample mean", f"{samples.mean():.3f}")
-    columns[1].metric("Sample SD", f"{samples.std():.3f}")
-    columns[2].metric("Samples above threshold", f"{crossed}/{len(samples)}")
-    figure = create_mc_dropout_figure(samples, threshold)
-    st.pyplot(figure, width="stretch")
-    plt.close(figure)
-    st.caption(
-        f"Empirical 5th–95th percentile range: {lower:.3f}–{upper:.3f}. "
-        "This is score variation across dropout samples, not a confidence "
-        "interval or calibrated probability."
-    )
 
 
 def render_validation_score_context(prediction, source_key: str) -> None:
@@ -769,13 +555,6 @@ def render_live_mri_demo() -> None:
         roi_figure = create_roi_summary_figure(result.roi_attributions)
         st.pyplot(roi_figure, width="stretch")
         plt.close(roi_figure)
-    render_additional_attributions(
-        prediction,
-        source_key,
-        outline_structures,
-        slice_target_structure,
-    )
-    render_mc_dropout(prediction, source_key)
     render_validation_score_context(prediction, source_key)
     render_chat(
         result,

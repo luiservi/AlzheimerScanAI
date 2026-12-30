@@ -1,6 +1,10 @@
 import unittest
 
-from src.models.chatbot_responses import ModelResult, explain_question
+from src.models.chatbot_responses import (
+    ModelResult,
+    ROIAttribution,
+    explain_question,
+)
 
 
 class ChatbotResponseTests(unittest.TestCase):
@@ -30,6 +34,33 @@ class ChatbotResponseTests(unittest.TestCase):
         self.assertIn("layer3", answer)
         self.assertIn("saliency", answer)
         self.assertIn("does not identify a lesion", answer)
+
+    def test_explains_highest_ranked_gradcam_regions(self) -> None:
+        answer = explain_question(
+            "Which regions are highlighted by Grad-CAM?",
+            ModelResult(
+                0,
+                0.1271,
+                0.4215,
+                roi_attributions=(
+                    ROIAttribution(
+                        structure="Hippocampus",
+                        voxel_count=100,
+                        mean_normalized_gradcam=0.8,
+                        cam_mass_fraction=0.35,
+                    ),
+                    ROIAttribution(
+                        structure="Amygdala",
+                        voxel_count=80,
+                        mean_normalized_gradcam=0.6,
+                        cam_mass_fraction=0.20,
+                    ),
+                ),
+            ),
+        )
+        self.assertIn("Hippocampus (35.0%", answer)
+        self.assertIn("Amygdala (20.0%", answer)
+        self.assertIn("descriptive saliency", answer)
 
     def test_rejects_prediction_inconsistent_with_threshold(self) -> None:
         with self.assertRaisesRegex(ValueError, "does not match"):
